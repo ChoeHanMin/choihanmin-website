@@ -10,6 +10,7 @@ set -euo pipefail
 BUCKET="choihanmin-protected"
 
 wrangler r2 object put "${BUCKET}/portfolio-locked.pdf" --file=files/portfolio-locked.pdf --remote
+wrangler r2 object put "${BUCKET}/portfolio-dev-locked.pdf" --file=files/portfolio-dev-locked.pdf --remote
 
 for n in $(seq -w 1 69); do
   src="images/web/cert${n}.jpg"
@@ -20,4 +21,4 @@ for n in $(seq -w 1 69); do
   fi
 done
 
-echo "Done. Uploaded portfolio-locked.pdf + cert01..cert69.jpg to r2://${BUCKET}/"
+echo "Done. Uploaded portfolio-locked.pdf + portfolio-dev-locked.pdf + cert01..cert69.jpg to r2://${BUCKET}/"

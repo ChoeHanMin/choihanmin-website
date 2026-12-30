@@ -1,6 +1,7 @@
 /**
  * Cloudflare Worker: real server-side password gate for choihanmin.com's
- * protected files (certificate gallery images + the full portfolio PDF).
+ * protected files (certificate gallery images + the full and developer
+ * portfolio PDFs — same password, different files).
  *
  * The site itself stays a static GitHub Pages site. This worker is the only
  * thing that can read the R2 bucket where the actual files live, so a
@@ -17,8 +18,14 @@ const ALLOWED_ORIGIN = 'https://www.choihanmin.com';
 
 const ALLOWED_FILES = new Set([
   'portfolio-locked.pdf',
+  'portfolio-dev-locked.pdf',
   ...Array.from({ length: 69 }, (_, i) => `cert${String(i + 1).padStart(2, '0')}.jpg`),
 ]);
+
+const PDF_DOWNLOAD_NAMES = {
+  'portfolio-locked.pdf': 'Choi_Hanmin_Portfolio.pdf',
+  'portfolio-dev-locked.pdf': 'Choi_Hanmin_Developer_Portfolio.pdf',
+};
 
 function corsHeaders() {
   return {
@@ -115,7 +122,8 @@ export default {
       headers.set('etag', obj.httpEtag);
       headers.set('Cache-Control', 'private, no-store');
       if (name.endsWith('.pdf')) {
-        headers.set('Content-Disposition', 'attachment; filename="Choi_Hanmin_Portfolio.pdf"');
+        const downloadName = PDF_DOWNLOAD_NAMES[name] || 'Choi_Hanmin_Portfolio.pdf';
+        headers.set('Content-Disposition', `attachment; filename="${downloadName}"`);
       }
       return new Response(obj.body, { headers });
     }
