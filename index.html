@@ -2739,6 +2739,7 @@
       <div class="footer-btn-row">
         <a class="request-link magnetic" href="https://choehanmin.github.io/request/" target="_blank" rel="noopener" data-en="Request something from Hanmin →">최한민에게 요청하기 →</a>
         <button class="request-link magnetic ghost" id="portfolioBtn" type="button" data-en="Download Full Portfolio 🔒">전체 포트폴리오 다운로드 🔒</button>
+        <button class="request-link magnetic ghost" id="devPortfolioBtn" type="button" data-en="Download Developer Portfolio 🔒">개발직 지원 포트폴리오 다운로드 🔒</button>
       </div>
       <div class="cheer-widget">
         <div class="cheer-title" data-en="Cheer Hanmin on to work even harder 💪">더 열심히 살라고 응원하기 💪</div>
@@ -3700,12 +3701,18 @@
 
   const portfolioModal = document.getElementById('portfolioModal');
   const portfolioBtn = document.getElementById('portfolioBtn');
+  const devPortfolioBtn = document.getElementById('devPortfolioBtn');
   const portfolioPwInput = document.getElementById('portfolioPwInput');
   const portfolioPwSubmit = document.getElementById('portfolioPwSubmit');
   const portfolioPwErr = document.getElementById('portfolioPwErr');
   const portfolioModalClose = document.getElementById('portfolioModalClose');
+  /* 어느 버튼으로 모달을 열었는지 기억해뒀다가, 같은 비밀번호 확인 후
+     해당 버튼에 맞는 파일을 내려받는다 — 전체/개발직 포트폴리오 모두
+     같은 비밀번호·같은 모달을 재사용한다. */
+  let pendingPortfolioFile = 'portfolio-locked.pdf';
 
-  function openPortfolioModal(){
+  function openPortfolioModal(file){
+    pendingPortfolioFile = file || 'portfolio-locked.pdf';
     portfolioModal.classList.add('open');
     portfolioPwErr.classList.remove('show');
     portfolioPwInput.value = '';
@@ -3713,7 +3720,8 @@
   }
   function closePortfolioModal(){ portfolioModal.classList.remove('open'); }
 
-  if (portfolioBtn) portfolioBtn.addEventListener('click', openPortfolioModal);
+  if (portfolioBtn) portfolioBtn.addEventListener('click', () => openPortfolioModal('portfolio-locked.pdf'));
+  if (devPortfolioBtn) devPortfolioBtn.addEventListener('click', () => openPortfolioModal('portfolio-dev-locked.pdf'));
   if (portfolioModalClose) portfolioModalClose.addEventListener('click', closePortfolioModal);
   if (portfolioModal) portfolioModal.addEventListener('click', (e) => { if (e.target === portfolioModal) closePortfolioModal(); });
 
@@ -3729,7 +3737,7 @@
       if (!res.ok) throw new Error('auth failed');
       const { token } = await res.json();
       closePortfolioModal();
-      portfolioRealLink.href = `${PROTECTED_API_BASE}/file/portfolio-locked.pdf?token=${encodeURIComponent(token)}`;
+      portfolioRealLink.href = `${PROTECTED_API_BASE}/file/${pendingPortfolioFile}?token=${encodeURIComponent(token)}`;
       portfolioRealLink.click(); // Worker가 Content-Disposition: attachment 로 응답해서 바로 다운로드됨
     } catch (err) {
       portfolioPwErr.classList.add('show');
